@@ -1,0 +1,19 @@
+{
+  "name": "line-bot-feather",
+  "version": "1.0.0",
+  "description": "LINE Bot with Rich Menu (圖文選單) + GUI editor",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "richmenu": "node src/richmenu.js",
+    "gui": "node src/gui-server.js",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@line/bot-sdk": "^9.7.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "sharp": "^0.35.1"
+  }
+}

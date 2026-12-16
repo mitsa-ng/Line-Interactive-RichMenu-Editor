@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LINE Rich Menu GUI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6750A4;
+      --on-primary: #fff;
+      --primary-container: #EADDFF;
+      --on-primary-container: #21005D;
+      --secondary-container: #E8DEF8;
+      --surface: #FEF7FF;
+      --surface-container: #F3EDF7;
+      --surface-container-low: #F7F2FA;
+      --surface-container-high: #ECE6F0;
+      --outline: #79747E;
+      --outline-variant: #CAC4D0;
+      --on-surface: #1D1B20;
+      --on-surface-variant: #49454F;
+      --error: #B3261E;
+      --error-container: #F9DEDC;
+      --success: #386A20;
+      --success-container: #D9F2C7;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Roboto", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--surface);
+      color: var(--on-surface);
+      line-height: 1.4;
+    }
+    .app { max-width: 1480px; margin: 0 auto; padding: 24px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 16px; background: var(--primary-container);
+      color: var(--on-primary-container); display: grid; place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { margin: 2px 0 0; color: var(--on-surface-variant); font-size: 14px; }
+    .status-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+      border-radius: 999px; font-size: 13px; font-weight: 500;
+      background: var(--surface-container-high); color: var(--on-surface-variant);
+    }
+    .pill.ok { background: var(--success-container); color: #1E4F0A; }
+    .pill.bad { background: var(--error-container); color: #8C1D18; }
+    .pill .ms { font-size: 18px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+    @media (max-width: 1200px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface-container-low);
+      border: 1px solid #E7E0EC;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 10px; margin: 0 0 16px;
+      font-size: 16px; font-weight: 700;
+    }
+    .card-title .ms { color: var(--primary); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--outline-variant); background: var(--surface);
+      color: var(--on-surface-variant); padding: 10px 14px; border-radius: 999px;
+      font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .tab-btn.active { background: var(--secondary-container); color: var(--on-primary-container); border-color: transparent; }
+    .tab-btn .dot { width: 8px; height: 8px; border-radius: 50%; background: #C9C0D4; }
+    .tab-btn.active .dot { background: var(--primary); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--on-surface-variant); margin-bottom: 6px; }
+    .field input[type="text"], .field input[type="password"], .field textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--outline-variant);
+      background: var(--surface); color: var(--on-surface); font: inherit; font-size: 14px;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .field input[type="text"]:focus, .field input[type="password"]:focus, .field textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(103,80,164,.12);
+    }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .field small { display: block; margin-top: 5px; color: var(--on-surface-variant); font-size: 12px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .check {
+      display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--on-surface);
+      padding: 10px 0;
+    }
+    .check input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .btn {
+      border: none; border-radius: 999px; padding: 12px 20px; font: inherit; font-size: 14px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform .02s, opacity .15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-tonal { background: var(--secondary-container); color: var(--on-primary-container); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--outline); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .preview-wrap { background: #D9D2E2; border-radius: 20px; padding: 16px; }
+    .preview-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .preview-meta span { font-size: 13px; color: var(--on-surface-variant); }
+    .canvas-shell {
+      position: relative; width: 100%; aspect-ratio: 1200 / 810; border-radius: 12px;
+      overflow: hidden; background: #cfc7d8; box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    .canvas-shell img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      background: #e9e3ef;
+    }
+    .overlay { position: absolute; inset: 0; }
+    .area {
+      position: absolute; border: 2px solid rgba(255,255,255,.9); background: rgba(103,80,164,.10);
+      color: #fff; padding: 6px; cursor: pointer; display: flex; align-items: flex-start; justify-content: flex-start;
+      transition: background .12s, border-color .12s;
+    }
+    .area:hover { background: rgba(103,80,164,.22); }
+    .area.selected { background: rgba(103,80,164,.34); border-color: #FFD8E4; box-shadow: inset 0 0 0 2px #FFD8E4; z-index: 2; }
+    .area.tab-area { background: rgba(33,0,93,.14); }
+    .area.tab-area.selected { background: rgba(33,0,93,.30); }
+    .area-label {
+      font-size: 11px; font-weight: 700; line-height: 1.25; background: rgba(29,27,32,.62);
+      padding: 4px 6px; border-radius: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .legend { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+    .legend span { font-size: 12px; color: var(--on-surface-variant); display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,.1); }
+    .msg-list { display: flex; flex-direction: column; gap: 10px; }
+    .msg-item {
+      border: 1px solid var(--outline-variant); background: var(--surface); border-radius: 14px;
+      padding: 10px 12px; cursor: pointer;
+    }
+    .msg-item.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(103,80,164,.12); }
+    .msg-item .head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .msg-item .idx { font-size: 12px; font-weight: 700; color: var(--primary); }
+    .msg-item .pos { font-size: 11px; color: var(--on-surface-variant); }
+    .msg-item .text { display: block; font-size: 13px; color: var(--on-surface); word-break: break-word; }
+    .log {
+      margin-top: 16px; background: #1D1B20; color: #E6E1E5; border-radius: 16px; padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6;
+      min-height: 96px; max-height: 260px; overflow: auto; white-space: pre-wrap;
+    }
+    .notice {
+      padding: 12px 14px; border-radius: 12px; background: #FFF8E1; color: #6A5300;
+      font-size: 13px; margin-bottom: 14px; border: 1px solid #F1E0A6;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #322F35; color: #F5EFF7; padding: 12px 18px; border-radius: 10px;
+      font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none;
+      transition: opacity .18s, transform .18s; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    .ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; line-height: 1; vertical-align: middle; }
+    button.area, button.msg-item { font: inherit; text-align: left; }
+    button.msg-item { width: 100%; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .area:focus-visible { outline-color: #FFD8E4; outline-offset: -4px; }
+    [hidden] { display: none !important; }
+    .field-error { color: var(--error) !important; font-weight: 500; }
+    [aria-invalid="true"] { border-color: var(--error) !important; }
+    .errors { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--error-container); color: #8C1D18; font-size: 13px; }
+    .errors ul { margin: 4px 0 0; padding-left: 18px; }
+    dialog { border: none; border-radius: 28px; padding: 24px; max-width: 440px; background: var(--surface-container-high); color: var(--on-surface); }
+    dialog::backdrop { background: rgba(0,0,0,.32); }
+    dialog h2 { margin: 0 0 12px; font-size: 20px; }
+    dialog p { margin: 0 0 10px; font-size: 14px; color: var(--on-surface-variant); }
+    dialog .actions { justify-content: flex-end; }
+    dialog h2 .ms { margin-right: 6px; }
+    #settingsDialog { max-width: 480px; width: calc(100% - 32px); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .dialog-head h2 { margin: 0; }
+    .icon-btn { position: relative; width: 40px; height: 40px; border: none; border-radius: 999px; background: transparent; color: var(--on-surface-variant); cursor: pointer; display: grid; place-items: center; }
+    .icon-btn:hover { background: var(--surface-container-high); }
+    .icon-btn .ms { font-size: 24px; }
+    .icon-btn .badge { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--error); border: 2px solid var(--surface); }
+    .btn-danger { background: var(--error); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon"><span class="ms" style="font-size:28px;">dashboard_customize</span></div>
+        <div>
+          <h1>LINE Rich Menu GUI</h1>
+          <p>管理 LINE Bot 的圖文選單（可自訂版面配置）</p>
+        </div>
+      </div>
+      <div class="status-row">
+        <span id="statusToken" class="pill"><span class="ms">key</span>檢查中…</span>
+        <span id="statusConfig" class="pill" role="status"><span class="ms">description</span>richmenu.config.json</span>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定" title="設定"><span class="ms">settings</span><span class="badge" id="settingsBadge" hidden></span></button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <h2 class="card-title"><span class="ms">tab</span>分頁設定</h2>
+        <div id="tabButtons" class="tabs"></div>
+        <div class="actions" style="margin-top:0;margin-bottom:14px;">
+          <button class="btn btn-outline" id="addTabBtn"><span class="ms">add</span>新增分頁</button>
+          <button class="btn btn-outline" id="removeTabBtn"><span class="ms">remove</span>刪除分頁</button>
+        </div>
+
+        <div class="field">
+          <label for="tabName">分頁名稱（name）</label>
+          <input id="tabName" type="text" aria-describedby="err-tabName" />
+          <small id="err-tabName" class="field-error" hidden></small>
+        </div>
+        <div class="field">
+          <label for="tabAlias">Alias（英數小寫與連字號）</label>
+          <input id="tabAlias" type="text" aria-describedby="err-tabAlias" />
+          <small id="err-tabAlias" class="field-error" hidden></small>
+          <small>會用於 rich menu alias 與 switch action。</small>
+        </div>
+        <div class="field">
+          <label for="tabChatBar">聊天室選單文字（chatBarText）</label>
+          <input id="tabChatBar" type="text" />
+        </div>
+        <div class="field">
+          <label for="tabImage">圖片檔名（專案根目錄）</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="tabImage" type="text" aria-describedby="err-tabImage" style="flex:1" />
+            <button type="button" class="btn btn-outline" id="pickImageBtn"><span class="ms">upload</span>選擇圖片…</button>
+            <input id="tabImageFile" type="file" accept="image/png,image/jpeg" hidden aria-label="選擇分頁圖片" />
+          </div>
+          <small id="err-tabImage" class="field-error" hidden></small>
+          <small>PNG 或 JPEG，1 MB 內，尺寸需與畫布一致</small>
+          <button type="button" class="btn btn-tonal" id="templateBtn" style="margin-top:8px"><span class="ms">download</span>下載設計模板（目前分頁）</button>
+        </div>
+        <label class="check"><input id="tabDefault" type="checkbox" aria-describedby="err-tabDefault" /> 設為預設分頁（default）</label>
+        <small id="err-tabDefault" class="field-error" hidden style="display:block;font-size:12px;"></small>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="saveBtn"><span class="ms">save</span>儲存設定</button>
+          <button class="btn btn-tonal" id="reloadBtn"><span class="ms">refresh</span>重新載入</button>
+        </div>
+        <div id="errors" class="errors" role="alert" hidden></div>
+        <div class="actions" style="margin-top:10px;">
+          <button class="btn btn-outline" id="deployBtn"><span class="ms">publish</span>部署到 LINE</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #E7E0EC;margin:20px 0;" />
+        <h3 class="card-title" style="margin-bottom:10px;"><span class="ms">grid_view</span>版面配置</h3>
+        <div class="field">
+          <label for="sizePreset">畫布尺寸預設</label>
+          <select id="sizePreset" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--outline-variant);background:var(--surface);font:inherit;font-size:14px;">
+            <option value="1200x810">1200 × 810（全尺寸）</option>
+            <option value="1200x405">1200 × 405（半尺寸）</option>
+            <option value="2500x1686">2500 × 1686（大型）</option>
+            <option value="custom">自訂</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label for="canvasW">寬度</label><input id="canvasW" type="text" /></div>
+          <div class="field" style="flex:1;"><label for="canvasH">高度</label><input id="canvasH" type="text" /></div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label for="tabBarH">上方分頁列高度</label><input id="tabBarH" type="text" /></div>
+          <div class="field" style="flex:1;"><label for="gridCols">內容欄數</label><input id="gridCols" type="text" /></div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label for="gridRows">內容列數</label><input id="gridRows" type="text" /></div>
+          <div class="field" style="flex:1;"><label aria-hidden="true">&nbsp;</label><button class="btn btn-tonal" id="applyGridBtn" style="width:100%;justify-content:center;"><span class="ms">auto_awesome_mosaic</span>套用格線</button></div>
+        </div>
+        <div class="actions" style="margin-top:0;">
+          <button class="btn btn-outline" id="addButtonBtn"><span class="ms">add</span>新增按鈕</button>
+          <button class="btn btn-outline" id="removeButtonBtn"><span class="ms">remove</span>移除最後按鈕</button>
+        </div>
+        <small style="display:block;margin-top:8px;color:var(--on-surface-variant);font-size:12px;">「套用格線」會依畫布尺寸/分頁列高度/欄列數自動重排內容按鈕，並同步調整每個分頁的訊息數量。</small>
+
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span class="ms">preview</span>版面預覽</h2>
+        <div class="preview-meta">
+          <span id="previewTitle">—</span>
+          <span>點擊區塊可編輯對應按鈕訊息</span>
+        </div>
+        <div class="preview-wrap">
+          <div class="canvas-shell">
+            <img id="previewImage" alt="Rich menu preview" />
+            <div id="overlay" class="overlay"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><span class="swatch" style="background:rgba(33,0,93,.22);"></span>上方分頁切換區</span>
+          <span><span class="swatch" style="background:rgba(103,80,164,.28);"></span>內容按鈕（送出訊息）</span>
+        </div>
+        <div class="log" id="log">就緒。</div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span class="ms">edit_square</span>按鈕訊息</h2>
+        <div class="field">
+          <label id="editorLabel" for="messageInput">選取一個內容按鈕</label>
+          <textarea id="messageInput" placeholder="點左側預覽中的按鈕區塊來編輯訊息" aria-describedby="err-message"></textarea>
+          <small id="err-message" class="field-error" hidden></small>
+          <small>使用者點擊此按鈕時，會送出這段文字訊息（對應 webhook 目前的 echo 行為可再擴充）。</small>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label for="btnX">X</label><input id="btnX" type="text" /></div>
+          <div class="field" style="flex:1;"><label for="btnY">Y</label><input id="btnY" type="text" /></div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label for="btnW">寬</label><input id="btnW" type="text" /></div>
+          <div class="field" style="flex:1;"><label for="btnH">高</label><input id="btnH" type="text" /></div>
+        </div>
+        <div class="actions" style="margin-top:0;margin-bottom:14px;">
+          <button class="btn btn-tonal" id="applyBoundsBtn"><span class="ms">crop_square</span>套用按鈕位置</button>
+        </div>
+        <small id="err-bounds" class="field-error" hidden style="display:block;font-size:12px;margin:-6px 0 14px;"></small>
+        <div id="msgList" class="msg-list"></div>
+      </section>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="settingsDialog" aria-labelledby="settingsDialogTitle">
+    <div class="dialog-head">
+      <h2 id="settingsDialogTitle"><span class="ms">key</span>密鑰設定</h2>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="關閉"><span class="ms">close</span></button>
+    </div>
+    <p>不知道去哪裡拿？請看 <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/blob/main/docs/user-guide.md#取得-line-密鑰" target="_blank" rel="noopener">使用說明：取得 LINE 密鑰</a>。</p>
+    <div class="notice" style="margin-bottom:14px;">
+      金鑰會儲存在本機 <code>local.settings.json</code>（已加入 <code>.gitignore</code>），不會寫入 <code>.env</code>，也不會在畫面回填明文。
+    </div>
+    <div class="field">
+      <label for="tokenInput">CHANNEL_ACCESS_TOKEN</label>
+      <input id="tokenInput" type="password" placeholder="貼上 LINE Channel Access Token" autocomplete="off" />
+      <small id="tokenStatus">狀態：未設定</small>
+    </div>
+    <div class="field">
+      <label for="secretInput">CHANNEL_SECRET</label>
+      <input id="secretInput" type="password" placeholder="貼上 LINE Channel Secret" autocomplete="off" />
+      <small id="secretStatus">狀態：未設定</small>
+    </div>
+    <div class="row" style="margin-bottom:8px;">
+      <label class="check" style="padding:0;"><input id="showSecrets" type="checkbox" /> 顯示輸入內容</label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-tonal" id="saveSettingsBtn"><span class="ms">save</span>儲存密鑰</button>
+      <button class="btn btn-outline" id="clearSettingsBtn"><span class="ms">delete</span>清除本機密鑰</button>
+    </div>
+  </dialog>
+  <dialog id="deployDialog" aria-labelledby="deployDialogTitle">
+    <form method="dialog">
+      <h2 id="deployDialogTitle">部署到 LINE？</h2>
+      <p>部署會依已儲存的 richmenu.config.json 建立新的選單，全部成功後<strong>刪除此 LINE 頻道上其他所有 Rich Menu 與 Alias</strong>（包含不是用本工具建立的）。</p>
+      <p>建立途中失敗時，舊選單會保留不動。舊選單刪除後無法復原。</p>
+      <div class="actions">
+        <button class="btn btn-outline" value="cancel" autofocus>取消</button>
+        <button class="btn btn-danger" value="confirm">部署並取代舊選單</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const state = {
+      config: null,
+      selectedTabIndex: 0,
+      selectedButtonIndex: 0,
+      saving: false,
+      deploying: false,
+      dirty: false,
+      editSeq: 0,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const logEl = $('log');
+    // Keyed by tab object, not alias, so editing an alias never orphans or steals another tab's messages.
+    const tabMessages = new WeakMap();
+
+    // Draws the current layout at real pixel size so designers can paint over it.
+    function downloadTemplate() {
+      const cfg = state.config, tab = currentTab();
+      const { width: W, height: H } = cfg.size;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      const font = (px, w = 500) => `${w} ${px}px "Noto Sans TC", sans-serif`;
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      cfg.tabLayout.forEach((b) => {
+        const target = cfg.tabs[b.slot];
+        const active = target === tab;
+        g.fillStyle = active ? '#6750A4' : '#E8DEF8'; g.fillRect(b.x, b.y, b.width, b.height);
+        g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.strokeRect(b.x, b.y, b.width, b.height);
+        g.fillStyle = active ? '#ffffff' : '#4A4458';
+        g.font = font(Math.max(16, Math.min(b.height * 0.4, 48)), 700);
+        g.fillText(target ? target.name : '', b.x + b.width / 2, b.y + b.height / 2);
+      });
+      const msgs = tabMessages.get(tab) || [];
+      cfg.buttonLayout.forEach((b, i) => {
+        g.fillStyle = '#F7F2FA'; g.fillRect(b.x, b.y, b.width, b.height);
+        g.setLineDash([16, 10]); g.strokeStyle = '#79747E'; g.lineWidth = 3;
+        g.strokeRect(b.x + 6, b.y + 6, b.width - 12, b.height - 12); g.setLineDash([]);
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2, s = Math.min(b.width, b.height);
+        g.fillStyle = '#6750A4'; g.font = font(Math.max(20, s * 0.22), 700); g.fillText(`按鈕 ${i + 1}`, cx, cy - s * 0.1);
+        g.fillStyle = '#49454F'; g.font = font(Math.max(14, s * 0.09));
+        const m = (msgs[i] || '').replace(/\s+/g, ' ');
+        g.fillText(m.length > 14 ? m.slice(0, 14) + '…' : m, cx, cy + s * 0.12);
+        g.fillStyle = '#938F99'; g.font = font(Math.max(12, s * 0.06));
+        g.fillText(`${b.width}×${b.height}`, cx, b.y + b.height - Math.max(20, s * 0.08));
+      });
+      c.toBlob((blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `richmenu-template-${tab.alias || 'tab'}-${W}x${H}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, 'image/png');
+    }
+
+    async function api(url, opts) {
+      let res;
+      try { res = await fetch(url, opts); } catch { throw new Error('無法連線到本機伺服器'); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `HTTP ${res.status}`);
+        err.data = data;
+        throw err;
+      }
+      return data;
+    }
+
+    function setDirty(dirty) {
+      state.dirty = dirty;
+      if (dirty) state.editSeq++;
+      const el = $('statusConfig');
+      el.className = dirty ? 'pill bad' : 'pill';
+      el.innerHTML = dirty
+        ? '<span class="ms">edit</span>有未儲存的變更'
+        : '<span class="ms">description</span>richmenu.config.json';
+    }
+
+    function markDirty() {
+      setDirty(true);
+      showErrors(validateConfig());
+    }
+
+    const isInt = (n) => Number.isInteger(n);
+
+    // Mirrors validateConfig in src/gui-server.js so problems show inline before the server rejects the save.
+    function validateConfig() {
+      const cfg = state.config;
+      const errs = [];
+      const add = (msg, at = {}) => errs.push({ msg, ...at });
+      const { width: W, height: H } = cfg.size;
+      if (!isInt(W) || W < 800 || W > 2500) add('畫布寬度需為 800–2500 的整數');
+      if (!isInt(H) || H < 250 || H > 1686) add('畫布高度需為 250–1686 的整數');
+      if (cfg.tabs.length < 1 || cfg.tabs.length > 6) add('分頁數量需為 1–6 個');
+      if (cfg.buttonLayout.length < 1 || cfg.buttonLayout.length > 20) add('內容按鈕需為 1–20 個');
+      if (cfg.tabLayout.length !== cfg.tabs.length) add('分頁切換區數量與分頁數不符，請按「套用格線」');
+      const aliasCount = {};
+      cfg.tabs.forEach((t) => { aliasCount[t.alias] = (aliasCount[t.alias] || 0) + 1; });
+      cfg.tabs.forEach((t, tab) => {
+        const name = t.name.trim() || `分頁 ${tab + 1}`;
+        if (!t.name.trim()) add('分頁名稱不可空白', { tab, field: 'tabName' });
+        if (!/^[a-z0-9-]+$/.test(t.alias)) add(`「${name}」的 Alias 只能使用小寫英文、數字與連字號（-）`, { tab, field: 'tabAlias' });
+        else if (aliasCount[t.alias] > 1) add(`Alias「${t.alias}」與其他分頁重複`, { tab, field: 'tabAlias' });
+        if (!t.image.trim()) add(`「${name}」需要圖片檔名`, { tab, field: 'tabImage' });
+        const msgs = messagesForTab(t);
+        if (msgs.length !== cfg.buttonLayout.length) add(`「${name}」的訊息數量需為 ${cfg.buttonLayout.length} 則`, { tab });
+        msgs.forEach((m, button) => {
+          if (typeof m !== 'string' || !m.trim()) add(`「${name}」B${button + 1} 的訊息不可空白`, { tab, button, field: 'message' });
+          else if (m.length > 300) add(`「${name}」B${button + 1} 的訊息超過 300 字（目前 ${m.length} 字）`, { tab, button, field: 'message' });
+        });
+      });
+      if (cfg.tabs.filter((t) => t.isDefault).length !== 1) add('必須剛好有一個預設分頁', { field: 'tabDefault' });
+      const inCanvas = (b) => b && [b.x, b.y, b.width, b.height].every(isInt)
+        && b.x >= 0 && b.y >= 0 && b.width > 0 && b.height > 0 && b.x + b.width <= W && b.y + b.height <= H;
+      cfg.tabLayout.forEach((b, i) => { if (!inCanvas(b)) add(`分頁切換區 ${i + 1} 超出畫布範圍（${W}×${H}）`); });
+      cfg.buttonLayout.forEach((b, button) => {
+        if (!inCanvas(b)) add(`按鈕 B${button + 1} 位置需為正整數且在畫布範圍內（${W}×${H}）`, { button, field: 'bounds' });
+      });
+      return errs;
+    }
+
+    function showErrors(errs) {
+      const at = (field) => errs.find((e) => e.field === field
+        && (e.tab === undefined || e.tab === state.selectedTabIndex)
+        && (e.button === undefined || e.button === state.selectedButtonIndex));
+      for (const [field, input] of [['tabName', 'tabName'], ['tabAlias', 'tabAlias'], ['tabImage', 'tabImage'], ['tabDefault', 'tabDefault'], ['message', 'messageInput'], ['bounds', null]]) {
+        const e = at(field);
+        const el = $('err-' + field);
+        el.hidden = !e;
+        el.textContent = e ? e.msg : '';
+        if (input) $(input).setAttribute('aria-invalid', String(!!e));
+      }
+      const box = $('errors');
+      box.hidden = !errs.length;
+      box.innerHTML = errs.length
+        ? `尚有 ${errs.length} 個問題需要修正：<ul>${errs.map((e) => `<li>${escapeHtml(e.msg)}</li>`).join('')}</ul>`
+        : '';
+    }
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function log(msg, append = true) {
+      const time = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      const line = `[${time}] ${msg}`;
+      logEl.textContent = append && logEl.textContent && logEl.textContent !== '就緒。'
+        ? logEl.textContent + '\n' + line
+        : line;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function currentTab() {
+      return state.config.tabs[state.selectedTabIndex];
+    }
+
+    function messagesForTab(tab) {
+      if (!tabMessages.has(tab)) tabMessages.set(tab, []);
+      return tabMessages.get(tab);
+    }
+
+    function configForSave() {
+      const cfg = state.config;
+      return { ...cfg, messages: Object.fromEntries(cfg.tabs.map((t) => [t.alias, messagesForTab(t)])) };
+    }
+
+    function setConfig(config) {
+      state.config = config;
+      // normalize
+      const stored = config.messages || {};
+      state.config.tabs.forEach((t) => {
+        const msgs = stored[t.alias];
+        tabMessages.set(t, Array.isArray(msgs) ? msgs : Array(config.buttonLayout.length).fill(''));
+        if (typeof t.chatBarText !== 'string') t.chatBarText = t.name;
+      });
+      if (state.selectedTabIndex >= state.config.tabs.length) state.selectedTabIndex = 0;
+      render();
+    }
+
+    async function loadConfig() {
+      let config;
+      try { config = await api('/api/config'); } catch (err) { throw new Error('無法載入設定：' + err.message); }
+      setConfig(config);
+      setDirty(false);
+      log('已載入 richmenu.config.json');
+    }
+
+    async function loadStatus() {
+      try {
+        const s = await api('/api/settings');
+        const el = $('statusToken');
+        state.hasToken = !!s.hasChannelAccessToken;
+        $('settingsBadge').hidden = state.hasToken;
+        $('settingsBtn').title = state.hasToken ? '設定' : '設定（尚未設定 CHANNEL_ACCESS_TOKEN）';
+        if (s.hasChannelAccessToken) {
+          el.className = 'pill ok';
+          el.innerHTML = '<span class="ms">check_circle</span>Token 已設定';
+        } else {
+          el.className = 'pill bad';
+          el.innerHTML = '<span class="ms">error</span>缺少 CHANNEL_ACCESS_TOKEN';
+        }
+        $('tokenStatus').textContent = s.hasChannelAccessToken
+          ? `狀態：已設定（${s.tokenSource}，${s.channelAccessTokenMasked || '已遮罩'}）`
+          : '狀態：未設定';
+        $('secretStatus').textContent = s.hasChannelSecret
+          ? `狀態：已設定（${s.secretSource}，${s.channelSecretMasked || '已遮罩'}）`
+          : '狀態：未設定';
+      } catch (err) {
+        const el = $('statusToken');
+        el.className = 'pill bad';
+        el.innerHTML = '<span class="ms">error</span>無法取得金鑰狀態';
+        log('金鑰狀態載入失敗：' + err.message);
+      }
+    }
+
+    function renderTabs() {
+      const wrap = $('tabButtons');
+      wrap.innerHTML = '';
+      state.config.tabs.forEach((tab, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn' + (i === state.selectedTabIndex ? ' active' : '');
+        btn.setAttribute('aria-pressed', String(i === state.selectedTabIndex));
+        btn.innerHTML = `<span class="dot"></span>${escapeHtml(tab.name || tab.alias || `Tab ${i+1}`)}`;
+        btn.onclick = () => { state.selectedTabIndex = i; state.selectedButtonIndex = 0; render(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderTabForm() {
+      const tab = currentTab();
+      $('tabName').value = tab.name;
+      $('tabAlias').value = tab.alias;
+      $('tabChatBar').value = tab.chatBarText || tab.name;
+      $('tabImage').value = tab.image;
+      $('tabDefault').checked = !!tab.isDefault;
+      $('previewTitle').textContent = `${tab.name}（${tab.alias}）`;
+      $('previewImage').src = `/api/images/${encodeURIComponent(tab.image)}?t=${Date.now()}`;
+      $('previewImage').onerror = () => { $('previewImage').style.background = '#e9e3ef'; };
+    }
+
+    function renderOverlay() {
+      const overlay = $('overlay');
+      overlay.innerHTML = '';
+      const cfg = state.config;
+      const W = cfg.size.width;
+      const H = cfg.size.height;
+
+      cfg.tabLayout.forEach((slot, i) => {
+        const target = cfg.tabs[slot.slot] || cfg.tabs[i];
+        const div = document.createElement('button');
+        div.type = 'button';
+        const isActiveTarget = target && target.alias === currentTab().alias;
+        div.className = 'area tab-area';
+        div.style.left = (slot.x / W * 100) + '%';
+        div.style.top = (slot.y / H * 100) + '%';
+        div.style.width = (slot.width / W * 100) + '%';
+        div.style.height = (slot.height / H * 100) + '%';
+        div.title = `切換到 ${target ? target.name : ''}`;
+        div.innerHTML = `<span class="area-label">Tab: ${escapeHtml(target ? target.name : '?')}${isActiveTarget ? ' (目前)' : ''}</span>`;
+        div.onclick = () => {
+          if (target) {
+            const idx = cfg.tabs.findIndex(t => t.alias === target.alias);
+            if (idx >= 0) { state.selectedTabIndex = idx; state.selectedButtonIndex = 0; render(); }
+          }
+        };
+        overlay.appendChild(div);
+      });
+
+      const msgs = messagesForTab(currentTab());
+      cfg.buttonLayout.forEach((btn, i) => {
+        const div = document.createElement('button');
+        div.type = 'button';
+        div.className = 'area' + (i === state.selectedButtonIndex ? ' selected' : '');
+        div.style.left = (btn.x / W * 100) + '%';
+        div.style.top = (btn.y / H * 100) + '%';
+        div.style.width = (btn.width / W * 100) + '%';
+        div.style.height = (btn.height / H * 100) + '%';
+        const label = (msgs[i] || '').slice(0, 18);
+        div.innerHTML = `<span class="area-label">B${i+1}: ${escapeHtml(label || '(空)')}</span>`;
+        div.onclick = () => { state.selectedButtonIndex = i; renderEditor(); renderOverlay(); renderMsgList(); };
+        overlay.appendChild(div);
+      });
+    }
+
+    function renderEditor() {
+      const tab = currentTab();
+      const msgs = messagesForTab(tab);
+      const i = state.selectedButtonIndex;
+      $('editorLabel').textContent = `按鈕 B${i+1} 訊息（${tab.name}）`;
+      $('messageInput').value = msgs[i] || '';
+      $('messageInput').disabled = false;
+      const b = state.config.buttonLayout[i];
+      if (b) {
+        $('btnX').value = b.x; $('btnY').value = b.y; $('btnW').value = b.width; $('btnH').value = b.height;
+      }
+      showErrors(validateConfig());
+    }
+
+    function renderMsgList() {
+      const wrap = $('msgList');
+      wrap.innerHTML = '';
+      const tab = currentTab();
+      const msgs = messagesForTab(tab);
+      const layout = state.config.buttonLayout;
+      msgs.forEach((msg, i) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'msg-item' + (i === state.selectedButtonIndex ? ' selected' : '');
+        const b = layout[i] || {};
+        item.innerHTML = `
+          <span class="head">
+            <span class="idx">B${i+1}</span>
+            <span class="pos">x:${b.x} y:${b.y} ${b.width}×${b.height}</span>
+          </span>
+          <span class="text">${escapeHtml(msg || '(空白)')}</span>
+        `;
+        item.onclick = () => { state.selectedButtonIndex = i; renderEditor(); renderOverlay(); renderMsgList(); };
+        wrap.appendChild(item);
+      });
+    }
+
+    function renderLayoutFields() {
+      const cfg = state.config;
+      $('canvasW').value = cfg.size.width;
+      $('canvasH').value = cfg.size.height;
+      const preset = `${cfg.size.width}x${cfg.size.height}`;
+      const sel = $('sizePreset');
+      const has = Array.from(sel.options).some(o => o.value === preset);
+      sel.value = has ? preset : 'custom';
+      const tabH = cfg.tabLayout[0] ? cfg.tabLayout[0].height : 120;
+      $('tabBarH').value = tabH;
+      // guess cols/rows from buttonLayout
+      const ys = Array.from(new Set(cfg.buttonLayout.map(b => b.y))).sort((a,b)=>a-b);
+      const xs = Array.from(new Set(cfg.buttonLayout.filter(b => b.y === ys[0]).map(b => b.x))).sort((a,b)=>a-b);
+      $('gridCols').value = xs.length || 3;
+      $('gridRows').value = ys.length || Math.max(1, Math.ceil(cfg.buttonLayout.length / (xs.length || 3)));
+    }
+
+    function syncMessagesLength() {
+      const n = state.config.buttonLayout.length;
+      for (const tab of state.config.tabs) {
+        const arr = messagesForTab(tab);
+        while (arr.length < n) arr.push(`${tab.name} 按鈕 ${arr.length + 1}`);
+        if (arr.length > n) arr.length = n;
+      }
+    }
+
+    function regenerateTabLayout() {
+      const cfg = state.config;
+      const w = cfg.size.width;
+      const tabH = (cfg.tabLayout[0] && cfg.tabLayout[0].height) || 120;
+      const tabCount = cfg.tabs.length;
+      cfg.tabLayout = Array.from({ length: tabCount }, (_, i) => {
+        const x = Math.round((w / tabCount) * i);
+        const next = Math.round((w / tabCount) * (i + 1));
+        return { x, y: 0, width: next - x, height: tabH, slot: i };
+      });
+    }
+
+    function regenerateLayout() {
+      const cfg = state.config;
+      const w = parseInt($('canvasW').value, 10);
+      const h = parseInt($('canvasH').value, 10);
+      const tabH = parseInt($('tabBarH').value, 10);
+      const cols = parseInt($('gridCols').value, 10);
+      const rows = parseInt($('gridRows').value, 10);
+      if (![w,h,tabH,cols,rows].every(Number.isInteger)) throw new Error('版面數值必須是整數');
+      if (w < 800 || w > 2500 || h < 250 || h > 1686) throw new Error('畫布尺寸超出範圍');
+      if (tabH <= 0 || tabH >= h) throw new Error('分頁列高度不合法');
+      if (cols < 1 || rows < 1 || cols * rows > 20) throw new Error('欄列數不合法（最多 20 個內容按鈕）');
+      cfg.size = { width: w, height: h };
+      const tabCount = cfg.tabs.length;
+      cfg.tabLayout = Array.from({ length: tabCount }, (_, i) => {
+        const x = Math.round((w / tabCount) * i);
+        const next = Math.round((w / tabCount) * (i + 1));
+        return { x, y: 0, width: next - x, height: tabH, slot: i };
+      });
+      const contentTop = tabH;
+      const contentH = h - tabH;
+      const buttons = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = Math.round((w / cols) * c);
+          const nextX = Math.round((w / cols) * (c + 1));
+          const y = contentTop + Math.round((contentH / rows) * r);
+          const nextY = contentTop + Math.round((contentH / rows) * (r + 1));
+          buttons.push({ x, y, width: nextX - x, height: nextY - y });
+        }
+      }
+      cfg.buttonLayout = buttons;
+      syncMessagesLength();
+      state.selectedButtonIndex = 0;
+    }
+
+    function render() {
+      renderTabs();
+      renderTabForm();
+      renderLayoutFields();
+      renderOverlay();
+      renderEditor();
+      renderMsgList();
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function bind() {
+      $('tabName').addEventListener('input', (e) => { currentTab().name = e.target.value; renderTabs(); $('previewTitle').textContent = `${currentTab().name}（${currentTab().alias}）`; markDirty(); });
+      $('tabAlias').addEventListener('input', (e) => {
+        const tab = currentTab();
+        tab.alias = e.target.value.trim();
+        renderOverlay();
+        $('previewTitle').textContent = `${tab.name}（${tab.alias}）`;
+        markDirty();
+      });
+      $('tabChatBar').addEventListener('input', (e) => { currentTab().chatBarText = e.target.value; markDirty(); });
+      $('tabImage').addEventListener('input', (e) => { currentTab().image = e.target.value.trim(); $('previewImage').src = `/api/images/${encodeURIComponent(currentTab().image)}?t=${Date.now()}`; markDirty(); });
+      $('pickImageBtn').addEventListener('click', () => $('tabImageFile').click());
+      $('tabImageFile').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (file.size > 1024 * 1024) return toast('圖片超過 1 MB（LINE 上限），請壓縮後再選');
+        const tab = currentTab();
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(new Error('讀取檔案失敗')); r.readAsDataURL(file);
+          });
+          const saved = await api('/api/images', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: file.name, data: dataUrl.slice(dataUrl.indexOf(',') + 1) }),
+          });
+          tab.image = saved.name;
+          if (tab === currentTab()) { $('tabImage').value = saved.name; $('previewImage').src = `/api/images/${encodeURIComponent(saved.name)}?t=${Date.now()}`; }
+          markDirty();
+          const { width: W, height: H } = state.config.size;
+          toast(saved.width === W && saved.height === H
+            ? `已上傳 ${saved.name}`
+            : `已上傳 ${saved.name}，但尺寸 ${saved.width}×${saved.height} 與畫布 ${W}×${H} 不符，部署時會被拒絕`);
+        } catch (err) {
+          toast('上傳失敗：' + err.message);
+        }
+      });
+      $('templateBtn').addEventListener('click', downloadTemplate);
+      $('tabDefault').addEventListener('change', (e) => {
+        if (e.target.checked) {
+          state.config.tabs.forEach((t, i) => t.isDefault = i === state.selectedTabIndex);
+        } else {
+          // keep one default; ignore uncheck
+          currentTab().isDefault = true;
+          e.target.checked = true;
+        }
+        renderTabs();
+        markDirty();
+      });
+      $('messageInput').addEventListener('input', (e) => {
+        const tab = currentTab();
+        messagesForTab(tab)[state.selectedButtonIndex] = e.target.value;
+        renderOverlay();
+        renderMsgList();
+        // keep focus on textarea
+        $('messageInput').focus();
+        markDirty();
+      });
+
+      $('saveBtn').addEventListener('click', saveConfig);
+      $('reloadBtn').addEventListener('click', async () => {
+        if (state.dirty && !confirm('捨棄未儲存的變更並重新載入？')) return;
+        try {
+          await loadConfig();
+          await loadStatus();
+          toast('已重新載入');
+        } catch (err) {
+          log(err.message);
+          toast(err.message);
+        }
+      });
+      $('deployBtn').addEventListener('click', deploy);
+      $('deployDialog').addEventListener('close', () => { if ($('deployDialog').returnValue === 'confirm') runDeploy(); });
+      window.addEventListener('beforeunload', (e) => {
+        if (!state.dirty) return;
+        e.preventDefault();
+        e.returnValue = '';
+      });
+      $('settingsBtn').addEventListener('click', openSettings);
+      $('closeSettingsBtn').addEventListener('click', () => $('settingsDialog').close());
+      $('settingsDialog').addEventListener('close', () => $('settingsBtn').focus());
+      $('saveSettingsBtn').addEventListener('click', saveSettings);
+      $('clearSettingsBtn').addEventListener('click', clearSettings);
+      $('showSecrets').addEventListener('change', (e) => {
+        const t = e.target.checked ? 'text' : 'password';
+        $('tokenInput').type = t;
+        $('secretInput').type = t;
+      });
+
+      $('sizePreset').addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === 'custom') return;
+        const [w,h] = v.split('x').map(Number);
+        $('canvasW').value = w;
+        $('canvasH').value = h;
+        if (h <= 405) $('tabBarH').value = 80; else $('tabBarH').value = 120;
+      });
+      $('applyGridBtn').addEventListener('click', () => {
+        try {
+          regenerateLayout();
+          render();
+          markDirty();
+          log('已套用新版面配置');
+          toast('版面已更新');
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+      $('addTabBtn').addEventListener('click', () => {
+        const cfg = state.config;
+        if (cfg.tabs.length >= 6) return alert('最多 6 個分頁');
+        const n = cfg.tabs.length + 1;
+        let alias = `richmenu-tab-${n}`;
+        let i = n;
+        while (cfg.tabs.some(t => t.alias === alias)) { i++; alias = `richmenu-tab-${i}`; }
+        const tab = { name: `分頁 ${n}`, alias, image: cfg.tabs[0]?.image || 'default-news.png', isDefault: false, chatBarText: `分頁 ${n}` };
+        cfg.tabs.push(tab);
+        tabMessages.set(tab, Array.from({ length: cfg.buttonLayout.length }, (_, idx) => `${tab.name} 按鈕 ${idx + 1}`));
+        regenerateTabLayout();
+        state.selectedTabIndex = cfg.tabs.length - 1;
+        state.selectedButtonIndex = 0;
+        render();
+        markDirty();
+        log(`已新增分頁：${alias}`);
+      });
+      $('removeTabBtn').addEventListener('click', () => {
+        const cfg = state.config;
+        if (cfg.tabs.length <= 1) return alert('至少保留 1 個分頁');
+        const tab = cfg.tabs[state.selectedTabIndex];
+        if (!confirm(`確定刪除分頁「${tab.name}」？`)) return;
+        cfg.tabs.splice(state.selectedTabIndex, 1);
+        if (!cfg.tabs.some(t => t.isDefault)) cfg.tabs[0].isDefault = true;
+        state.selectedTabIndex = Math.max(0, state.selectedTabIndex - 1);
+        regenerateTabLayout();
+        render();
+        markDirty();
+        log(`已刪除分頁：${tab.alias}`);
+      });
+      $('addButtonBtn').addEventListener('click', () => {
+        const cfg = state.config;
+        if (cfg.buttonLayout.length >= 20) return alert('最多 20 個按鈕');
+        const last = cfg.buttonLayout[cfg.buttonLayout.length - 1] || { x:0, y: cfg.tabLayout[0]?.height || 0, width:200, height:100 };
+        cfg.buttonLayout.push({ ...last });
+        syncMessagesLength();
+        state.selectedButtonIndex = cfg.buttonLayout.length - 1;
+        render();
+        markDirty();
+      });
+      $('removeButtonBtn').addEventListener('click', () => {
+        const cfg = state.config;
+        if (cfg.buttonLayout.length <= 1) return alert('至少保留 1 個按鈕');
+        cfg.buttonLayout.pop();
+        syncMessagesLength();
+        state.selectedButtonIndex = Math.max(0, cfg.buttonLayout.length - 1);
+        render();
+        markDirty();
+      });
+      $('applyBoundsBtn').addEventListener('click', () => {
+        const b = state.config.buttonLayout[state.selectedButtonIndex];
+        if (!b) return;
+        const x = parseInt($('btnX').value,10);
+        const y = parseInt($('btnY').value,10);
+        const w = parseInt($('btnW').value,10);
+        const h = parseInt($('btnH').value,10);
+        if (![x,y,w,h].every(Number.isInteger)) return alert('座標/尺寸必須是整數');
+        b.x=x; b.y=y; b.width=w; b.height=h;
+        renderOverlay(); renderMsgList();
+        markDirty();
+        log(`已更新 B${state.selectedButtonIndex+1} 位置`);
+        toast('已套用位置');
+      });
+    }
+
+    function openSettings() {
+      $('settingsDialog').showModal();
+      $('tokenInput').focus();
+    }
+
+    async function saveSettings() {
+      const token = $('tokenInput').value.trim();
+      const secret = $('secretInput').value.trim();
+      if (!token && !secret) {
+        toast('請先輸入要儲存的密鑰');
+        return;
+      }
+      const payload = {};
+      if (token) payload.channelAccessToken = token;
+      if (secret) payload.channelSecret = secret;
+      try {
+        await api('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        $('tokenInput').value = '';
+        $('secretInput').value = '';
+        await loadStatus();
+        log('密鑰已儲存到 local.settings.json（明文不回填畫面）');
+        toast('密鑰已儲存');
+      } catch (err) {
+        log('密鑰儲存失敗：' + err.message);
+        alert('密鑰儲存失敗：' + err.message);
+      }
+    }
+
+    async function clearSettings() {
+      if (!confirm('確定要清除本機 local.settings.json 中的密鑰嗎？')) return;
+      try {
+        await api('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channelAccessToken: '', channelSecret: '' }),
+        });
+        $('tokenInput').value = '';
+        $('secretInput').value = '';
+        await loadStatus();
+        log('本機密鑰已清除');
+        toast('已清除');
+      } catch (err) {
+        log('清除失敗：' + err.message);
+        alert('清除失敗：' + err.message);
+      }
+    }
+
+    async function saveConfig() {
+      if (state.saving) return;
+      const errs = validateConfig();
+      showErrors(errs);
+      if (errs.length) {
+        log(`無法儲存：尚有 ${errs.length} 個問題需要修正`);
+        toast(`無法儲存：尚有 ${errs.length} 個問題需要修正`);
+        return;
+      }
+      state.saving = true;
+      $('saveBtn').disabled = true;
+      const seq = state.editSeq;
+      try {
+        // basic client-side normalization
+        state.config.tabs.forEach(t => { t.alias = t.alias.trim(); t.image = t.image.trim(); t.name = t.name.trim(); t.chatBarText = (t.chatBarText || t.name).trim(); });
+        await api('/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(configForSave()),
+        });
+        // edits made while the request was in flight stay unsaved
+        if (state.editSeq === seq) setDirty(false);
+        log('設定已儲存到 richmenu.config.json');
+        toast('已儲存');
+      } catch (err) {
+        log('儲存失敗：' + err.message);
+        toast('儲存失敗：' + err.message);
+      } finally {
+        state.saving = false;
+        $('saveBtn').disabled = false;
+      }
+    }
+
+    // Deploy uses the config file on disk, so unsaved edits block it instead of being silently skipped.
+    function deploy() {
+      if (state.deploying) return;
+      if (state.dirty) {
+        log('無法部署：有未儲存的變更，請先按「儲存設定」');
+        toast('有未儲存的變更，請先儲存設定再部署');
+        return;
+      }
+      if (state.hasToken === false) {
+        log('無法部署：尚未設定 CHANNEL_ACCESS_TOKEN');
+        toast('請先設定 CHANNEL_ACCESS_TOKEN');
+        openSettings();
+        return;
+      }
+      const dialog = $('deployDialog');
+      dialog.returnValue = ''; // Esc keeps the previous returnValue, which could re-trigger a deploy
+      dialog.showModal();
+    }
+
+    async function runDeploy() {
+      if (state.deploying) return;
+      state.deploying = true;
+      $('deployBtn').disabled = true;
+      log('開始部署…');
+      const showLogs = (logs) => {
+        if (!logs || !logs.length) return;
+        logEl.textContent = logs.join('\n');
+        logEl.scrollTop = logEl.scrollHeight;
+      };
+      try {
+        const data = await api('/api/deploy', { method: 'POST' });
+        showLogs(data.logs);
+        log('部署完成');
+        toast('部署完成');
+      } catch (err) {
+        showLogs(err.data && err.data.logs);
+        log('部署失敗：' + err.message);
+        toast('部署失敗：' + err.message);
+      } finally {
+        state.deploying = false;
+        $('deployBtn').disabled = false;
+      }
+    }
+
+    async function main() {
+      bind();
+      await loadStatus();
+      await loadConfig();
+    }
+
+    main().catch((err) => {
+      log('初始化失敗：' + err.message);
+      toast('初始化失敗：' + err.message);
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

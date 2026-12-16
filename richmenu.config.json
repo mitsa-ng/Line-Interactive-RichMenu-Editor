@@ -1,0 +1,116 @@
+{
+  "size": {
+    "width": 1200,
+    "height": 810
+  },
+  "tabs": [
+    {
+      "name": "最新消息",
+      "alias": "tab-news",
+      "image": "default-news.png",
+      "isDefault": true,
+      "chatBarText": "最新消息"
+    },
+    {
+      "name": "服務項目",
+      "alias": "tab-services",
+      "image": "default-services.png",
+      "isDefault": false,
+      "chatBarText": "服務項目"
+    },
+    {
+      "name": "聯絡我們",
+      "alias": "tab-contact",
+      "image": "default-contact.png",
+      "isDefault": false,
+      "chatBarText": "聯絡我們"
+    }
+  ],
+  "tabLayout": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 120,
+      "slot": 0
+    },
+    {
+      "x": 400,
+      "y": 0,
+      "width": 400,
+      "height": 120,
+      "slot": 1
+    },
+    {
+      "x": 800,
+      "y": 0,
+      "width": 400,
+      "height": 120,
+      "slot": 2
+    }
+  ],
+  "buttonLayout": [
+    {
+      "x": 0,
+      "y": 120,
+      "width": 400,
+      "height": 345
+    },
+    {
+      "x": 400,
+      "y": 120,
+      "width": 400,
+      "height": 345
+    },
+    {
+      "x": 800,
+      "y": 120,
+      "width": 400,
+      "height": 345
+    },
+    {
+      "x": 0,
+      "y": 465,
+      "width": 400,
+      "height": 345
+    },
+    {
+      "x": 400,
+      "y": 465,
+      "width": 400,
+      "height": 345
+    },
+    {
+      "x": 800,
+      "y": 465,
+      "width": 400,
+      "height": 345
+    }
+  ],
+  "messages": {
+    "tab-news": [
+      "本月優惠",
+      "新品上市",
+      "活動資訊",
+      "會員專屬",
+      "常見問題",
+      "最新公告"
+    ],
+    "tab-services": [
+      "服務一覽",
+      "預約服務",
+      "價目表",
+      "售後服務",
+      "線上客服",
+      "使用教學"
+    ],
+    "tab-contact": [
+      "營業時間",
+      "門市地址",
+      "聯絡電話",
+      "官方網站",
+      "意見回饋",
+      "加入會員"
+    ]
+  }
+}
