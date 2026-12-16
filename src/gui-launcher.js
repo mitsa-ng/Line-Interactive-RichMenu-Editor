@@ -11,7 +11,7 @@ process.env.GUI_PORT = port;
 
 require('./gui-server').start();
 
-const url = `http://localhost:${port}`;
+const url = `http://127.0.0.1:${port}`; // server binds 127.0.0.1 only
 if (process.env.RICHMENU_NO_OPEN !== '1') {
   setTimeout(() => {
     try {

@@ -1,7 +1,7 @@
 const line = require('@line/bot-sdk');
 const fs = require('fs');
 const path = require('path');
-const sharp = require('sharp');
+const { imageInfo } = require('./image-info');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const ROOT = path.join(__dirname, '..');
@@ -136,7 +136,9 @@ async function prepareTabs(cfg, imageRoot) {
       throw new Error(`圖片檔案過大: ${menu.image} 為 ${(bytes / 1024 / 1024).toFixed(2)} MB，LINE 上限為 1 MB`);
     }
 
-    const { width, height } = await sharp(imagePath).metadata();
+    const info = imageInfo(fs.readFileSync(imagePath));
+    if (!info) throw new Error(`無法讀取圖片內容: ${menu.image}（需為 PNG 或 JPEG）`);
+    const { width, height } = info;
     if (width !== cfg.size.width || height !== cfg.size.height) {
       throw new Error(`圖片尺寸不符: ${menu.image} 為 ${width}x${height}，設定要求 ${cfg.size.width}x${cfg.size.height}`);
     }

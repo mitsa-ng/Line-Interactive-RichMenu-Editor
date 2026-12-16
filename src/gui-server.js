@@ -1,7 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const sharp = require('sharp');
+const { imageInfo } = require('./image-info');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const { loadConfig, createRichMenus, CONFIG_PATH: DEFAULT_CONFIG_PATH, ROOT } = require('./richmenu');
@@ -221,7 +221,7 @@ app.get('/api/images/:name', (req, res) => {
 });
 
 // Body: { name, data: base64 }. JSON keeps the upload behind the same-origin JSON guard above.
-app.post('/api/images', async (req, res) => {
+app.post('/api/images', (req, res) => {
   const { name, data } = req.body || {};
   if (typeof name !== 'string' || typeof data !== 'string') return res.status(400).json({ error: 'name and data are required' });
   const parsed = path.parse(path.basename(name));
@@ -229,9 +229,8 @@ app.post('/api/images', async (req, res) => {
   if (!['.png', '.jpg', '.jpeg'].includes(ext)) return res.status(400).json({ error: '只接受 PNG 或 JPEG 圖片' });
   const buf = Buffer.from(data, 'base64');
   if (buf.length > 1024 * 1024) return res.status(400).json({ error: '圖片超過 1 MB（LINE 上限）' });
-  let meta;
-  try { meta = await sharp(buf).metadata(); } catch { return res.status(400).json({ error: '無法讀取圖片內容' }); }
-  if (!['png', 'jpeg'].includes(meta.format)) return res.status(400).json({ error: '只接受 PNG 或 JPEG 圖片' });
+  const meta = imageInfo(buf);
+  if (!meta) return res.status(400).json({ error: '無法讀取圖片內容（需為 PNG 或 JPEG）' });
   const base = parsed.name.replace(/[\\/]/g, '_') || 'image';
   // never overwrite a different existing file: reuse identical content, else add a suffix
   let fileName = base + ext;
@@ -272,7 +271,7 @@ app.post('/api/deploy', async (_req, res) => {
 function start() {
   const PORT = parseInt(process.env.GUI_PORT, 10) || 3100;
   return app.listen(PORT, '127.0.0.1', () => {
-    console.log(`🧩 Rich Menu GUI running at http://localhost:${PORT}`);
+    console.log(`🧩 Rich Menu GUI running at http://127.0.0.1:${PORT}`);
   });
 }
 
