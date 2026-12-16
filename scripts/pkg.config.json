@@ -1,5 +1,10 @@
 {
   "assets": [
     "public/**/*"
+  ],
+  "ignore": [
+    ".env",
+    ".env.*",
+    "local.settings.json"
   ]
 }

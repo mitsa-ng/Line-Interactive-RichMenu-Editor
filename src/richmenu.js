@@ -2,7 +2,8 @@ const line = require('@line/bot-sdk');
 const fs = require('fs');
 const path = require('path');
 const { imageInfo } = require('./image-info');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+// never in packaged builds: pkg would bundle the developer's .env into the binary
+if (!process.pkg) require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const ROOT = path.join(__dirname, '..');
 const CONFIG_PATH = path.join(ROOT, 'richmenu.config.json');
@@ -29,7 +30,7 @@ function applyLocalSettings() {
   }
 }
 
-applyLocalSettings();
+if (!process.pkg) applyLocalSettings(); // packaged: gui-server reads settings from the runtime folder
 
 function loadConfig() {
   return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));

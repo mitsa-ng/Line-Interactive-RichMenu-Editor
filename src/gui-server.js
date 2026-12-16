@@ -2,7 +2,8 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { imageInfo } = require('./image-info');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+// never in packaged builds: pkg would bundle the developer's .env into the binary
+if (!process.pkg) require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const { loadConfig, createRichMenus, CONFIG_PATH: DEFAULT_CONFIG_PATH, ROOT } = require('./richmenu');
 const { validateConfig } = require('./validate');
