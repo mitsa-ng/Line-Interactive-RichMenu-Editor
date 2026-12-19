@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE 互動式選單編輯器 | 本機圖文選單工具與安全部署</title>
+  <meta name="description" content="在自己電腦上編輯多頁 LINE 圖文選單（Rich Menu）、下載對應像素尺寸的設計模板，並以先建新後刪舊的流程部署至 LINE 官方帳號。">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('richmenu-docs-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要內容</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#simulator">
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="28" height="28">
+        <span class="brand-name">LINE 互動式選單編輯器</span>
+      </a>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="頁面導覽">
+        <a href="#simulator">互動預覽</a>
+        <a href="#workbench">編輯器實景</a>
+        <a href="#deploy-flow">部署流程</a>
+        <a href="#download">下載與安裝</a>
+        <a href="#specs">規格與排解</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-text-btn" type="button" aria-label="切換深淺色主題" aria-pressed="false">
+          <svg class="btn-svg" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span id="theme-label">深色模式</span>
+        </button>
+
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">
+          選單
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="行動裝置導覽" hidden>
+      <a href="#simulator">互動預覽</a>
+      <a href="#workbench">編輯器實景</a>
+      <a href="#deploy-flow">部署流程</a>
+      <a href="#download">下載與安裝</a>
+      <a href="#specs">規格與排解</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section id="simulator" class="split-stage" aria-labelledby="page-title">
+      <div class="spec-half">
+        <div class="coord-strip" aria-label="版本與執行規格">
+          <span>v0.2.1</span>
+          <span class="coord-sep" aria-hidden="true">/</span>
+          <span>1200 × 810 px 預設畫布</span>
+          <span class="coord-sep" aria-hidden="true">/</span>
+          <span>127.0.0.1 本機運行</span>
+        </div>
+
+        <h1 id="page-title" class="poster-title">
+          LINE 互動式<br>選單編輯器
+        </h1>
+
+        <p class="lead-copy">
+          把多頁 LINE 圖文選單（Rich Menu）的分頁切換、按鈕座標、回覆訊息與底圖管理留在自己電腦裡完成。改完即時看疊層位置、直接輸出對應尺寸的 PNG 設計模板，確認無誤再一鍵部署到 LINE 官方帳號。
+        </p>
+
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases/download/v0.2.1/LINE-RichMenu-GUI-mac-arm64.dmg">
+            下載 macOS 版 (.dmg)
+          </a>
+          <a class="btn-secondary" href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases/download/v0.2.1/LINE-RichMenu-GUI-win-x64.zip">
+            下載 Windows 版 (.zip)
+          </a>
+        </div>
+
+        <div class="secondary-links">
+          <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">
+            閱讀非工程師設定教學
+          </a>
+          <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor" target="_blank" rel="noopener noreferrer">
+            GitHub 原始碼
+          </a>
+        </div>
+
+        <dl class="quick-facts" aria-label="核心支援範圍">
+          <div class="fact-cell">
+            <dt>多頁分頁切換</dt>
+            <dd>1 至 6 個分頁，自動對應 richmenuswitch alias</dd>
+          </div>
+          <div class="fact-cell">
+            <dt>本機密鑰隔離</dt>
+            <dd>寫入本機 local.settings.json，不寫進 .env，打包自動檢查防外洩</dd>
+          </div>
+          <div class="fact-cell">
+            <dt>設計底圖模板</dt>
+            <dd>依目前畫布與格線直接匯出 PNG 參考圖，交給 Canva 或 Figma 完稿</dd>
+          </div>
+          <div class="fact-cell">
+            <dt>跨平台執行</dt>
+            <dd>macOS Apple Silicon 原生視窗、Windows 執行檔，或透過 Node.js 啟動</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="chat-half">
+        <div class="chat-frame" role="region" aria-label="可點擊的 LINE 圖文選單實機模擬">
+          <div class="chat-topbar">
+            <div class="chat-room-id">
+              <span class="chat-title">官方帳號測試聊天室</span>
+              <span class="chat-sub" id="active-alias-meta">alias: tab-news</span>
+            </div>
+            <div class="chat-controls">
+              <button id="toggle-overlay" class="sim-tool-btn" type="button" aria-pressed="true">
+                座標切格：開
+              </button>
+              <button id="clear-chat" class="sim-tool-btn" type="button">
+                清除對話
+              </button>
+            </div>
+          </div>
+
+          <div id="chat-log" class="chat-log" aria-live="polite" aria-label="模擬聊天訊息紀錄"></div>
+
+          <div class="inspector-strip" aria-live="polite">
+            <span class="inspector-label">目前對應設定</span>
+            <code id="inspector-code" class="inspector-code">tab-news · B1「本月優惠」· x:0 y:120 · 400×345 px</code>
+          </div>
+
+          <div class="richmenu-stage show-overlay" id="richmenu-stage">
+            <img id="richmenu-img" class="richmenu-img" src="assets/default-news.png" alt="LINE 圖文選單預覽：最新消息分頁，上方三個分頁切換列，下方六個按鈕區塊" width="1200" height="810">
+
+            <div class="hotspot-layer" id="hotspot-layer">
+              <div class="tab-hotspots" role="tablist" aria-label="切換圖文選單分頁">
+                <button class="hotspot hotspot-tab is-active" type="button" role="tab" aria-selected="true" data-tab="tab-news">
+                  <span class="hotspot-tag">Tab 1 · tab-news</span>
+                  <span class="sr-only">切換到最新消息分頁</span>
+                </button>
+                <button class="hotspot hotspot-tab" type="button" role="tab" aria-selected="false" data-tab="tab-services">
+                  <span class="hotspot-tag">Tab 2 · tab-services</span>
+                  <span class="sr-only">切換到服務項目分頁</span>
+                </button>
+                <button class="hotspot hotspot-tab" type="button" role="tab" aria-selected="false" data-tab="tab-contact">
+                  <span class="hotspot-tag">Tab 3 · tab-contact</span>
+                  <span class="sr-only">切換到聯絡我們分頁</span>
+                </button>
+              </div>
+
+              <div class="btn-hotspots" id="btn-hotspots" aria-label="圖文選單內容按鈕"></div>
+            </div>
+          </div>
+
+          <div class="chatbar-strip">
+            <span>聊天室下方選單列文字 (chatBarText)</span>
+            <strong id="chatbar-value">最新消息</strong>
+          </div>
+        </div>
+        <p class="sim-caption">
+          上方使用專案內建的 <code>richmenu.config.json</code> 預設設定與 <code>default-*.png</code> 實圖。點擊分頁可切換選單，點擊六個按鈕會模擬送出對應文字並顯示該格像素座標。
+        </p>
+      </div>
+    </section>
+
+    <section id="workbench" class="band band-workbench" aria-labelledby="workbench-title">
+      <div class="section-head-split">
+        <div>
+          <h2 id="workbench-title">編輯器實景</h2>
+          <p class="section-lead">
+            啟動後只在本機 <code>127.0.0.1</code> 運行。左側調分頁與格線、中間即時疊合預覽、右側寫每顆按鈕要送出的訊息，不需要手改 JSON。
+          </p>
+        </div>
+
+        <div class="view-switcher" role="tablist" aria-label="切換編輯器畫面截圖">
+          <button id="tab-view-editor" class="switch-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-editor">
+            主編輯畫面
+          </button>
+          <button id="tab-view-gear" class="switch-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-gear">
+            本機密鑰設定
+          </button>
+        </div>
+      </div>
+
+      <div id="panel-editor" class="workbench-grid" role="tabpanel" aria-labelledby="tab-view-editor">
+        <figure class="shot-figure">
+          <button class="shot-zoom-btn" type="button" data-zoom-src="assets/guide-editor.png" data-zoom-alt="LINE Rich Menu GUI 主編輯畫面完整截圖：三欄式版面包含左側分頁設定、中央即時疊層預覽與右側按鈕座標及訊息編輯">
+            <img src="assets/guide-editor.png" alt="LINE Rich Menu GUI 主編輯畫面：左側管理分頁與圖檔，中間顯示 1200×810 選單與紫色座標疊層，右側編輯按鈕文字與 X/Y/寬/高" width="1440" height="900" loading="lazy">
+            <span class="zoom-hint">點擊放大檢視原圖</span>
+          </button>
+          <figcaption>主編輯畫面（1440 × 900 實機截圖）</figcaption>
+        </figure>
+
+        <div class="rail-notes">
+          <article class="rail-item">
+            <h3>分頁與格線連動計算</h3>
+            <p>
+              選擇 <code>1200×810</code>、<code>1200×405</code>、<code>2500×1686</code> 或自訂畫布尺寸，填入上方分頁列高度與內容欄列數後，點一下「套用格線」就會重算全部按鈕座標，之後仍可針對單一按鈕微調 X、Y、寬、高。
+            </p>
+          </article>
+          <article class="rail-item">
+            <h3>一鍵輸出設計模板 PNG</h3>
+            <p>
+              點「下載設計模板（目前分頁）」會直接在畫面中以目前畫布像素繪出 PNG 底圖，上面標好目前分頁位置、按鈕編號、文字預覽與每格像素尺寸，丟進 Canva、Figma 或 Photoshop 墊底就能對齊裁切。
+            </p>
+          </article>
+          <article class="rail-item">
+            <h3>上傳時即時校驗圖片</h3>
+            <p>
+              「選擇圖片…」直接以純 JavaScript 讀取 PNG 與 JPEG 檔頭像素尺寸，確認為 PNG/JPEG、不超過 1 MB 且與畫布寬高一致；若檔名重複但內容不同，會自動避開覆寫既有圖檔。
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div id="panel-gear" class="workbench-grid" role="tabpanel" aria-labelledby="tab-view-gear" hidden>
+        <figure class="shot-figure">
+          <button class="shot-zoom-btn" type="button" data-zoom-src="assets/guide-gear.png" data-zoom-alt="LINE Rich Menu GUI 右上角齒輪密鑰設定視窗完整截圖：顯示 CHANNEL_ACCESS_TOKEN 與 CHANNEL_SECRET 輸入欄與本機儲存提示">
+            <img src="assets/guide-gear.png" alt="LINE Rich Menu GUI 密鑰設定對話框：可貼上 Channel access token 與 Channel secret 並寫入本機 local.settings.json" width="1440" height="900" loading="lazy">
+            <span class="zoom-hint">點擊放大檢視原圖</span>
+          </button>
+          <figcaption>密鑰設定對話框（右上角齒輪按鈕開啟）</figcaption>
+        </figure>
+
+        <div class="rail-notes">
+          <article class="rail-item">
+            <h3>密鑰只留在本機檔案</h3>
+            <p>
+              貼上 <code>CHANNEL_ACCESS_TOKEN</code> 與 <code>CHANNEL_SECRET</code> 後，只會寫入執行目錄下的 <code>local.settings.json</code>（已加入 <code>.gitignore</code>）。API 回傳畫面時一律遮罩成前後四碼，不回填明文。
+            </p>
+          </article>
+          <article class="rail-item">
+            <h3>只綁定本機迴路與 CSRF 檢查</h3>
+            <p>
+              本機伺服器固定監聽 <code>127.0.0.1</code>，所有寫入與部署 API 都會檢查 <code>Host</code>、<code>Origin</code> 與 <code>Content-Type</code>，擋掉跨站請求與 DNS rebinding。
+            </p>
+          </article>
+          <article class="rail-item">
+            <h3>打包腳本掃描防外洩</h3>
+            <p>
+              <code>scripts/build-standalone.mjs</code> 在乾淨暫存目錄編譯，封裝版不載入 <code>.env</code>；<code>scripts/package-release.sh</code> 產出前還會逐檔比對本機密鑰字串，掃到即中止封裝。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="deploy-flow" class="band band-deploy" aria-labelledby="deploy-title">
+      <div class="deploy-header">
+        <h2 id="deploy-title">先建新、確認就緒才刪舊的四段部署</h2>
+        <p class="section-lead">
+          <code>src/richmenu.js</code> 不會在還不知道新圖能不能上傳前就清掉線上選單。四個階段依序執行，任一步失敗都不會把帳號留在空白狀態。
+        </p>
+      </div>
+
+      <ol class="stage-rail">
+        <li class="stage-step">
+          <span class="stage-num" aria-hidden="true">01</span>
+          <h3>圖片與設定預檢</h3>
+          <p>
+            呼叫 LINE API 之前先檢查所有分頁設定與圖檔是否存在、格式是否為 PNG/JPEG、檔案大小是否在 1 MB 內、像素寬高是否完全吻合畫布。有錯直接中止，零改動。
+          </p>
+        </li>
+        <li class="stage-step">
+          <span class="stage-num" aria-hidden="true">02</span>
+          <h3>建立新選單並上傳圖片</h3>
+          <p>
+            逐頁呼叫 Messaging API 建立新版 Rich Menu 與上傳對應圖片。只要中途有一頁建立或上傳失敗，程式會立即回滾並刪掉剛剛建出的新選單，原本線上的選單照常運作。
+          </p>
+        </li>
+        <li class="stage-step">
+          <span class="stage-num" aria-hidden="true">03</span>
+          <h3>更新 Alias 與預設分頁</h3>
+          <p>
+            所有新選單與圖檔就位後，建立或更新每個分頁的 <code>richmenuswitch</code> alias 對應，並將勾選「設為預設分頁」的那一頁設為帳號預設 Rich Menu。
+          </p>
+        </li>
+        <li class="stage-step">
+          <span class="stage-num" aria-hidden="true">04</span>
+          <h3>清理舊版 API 選單</h3>
+          <p>
+            新版切換完成後，才刪除同一個 Channel 上其餘由 API 建立的舊選單與無用 alias。你在 LINE Official Account Manager 後台手動建的選單不會被刪掉。
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="download" class="band band-download" aria-labelledby="download-title">
+      <div class="download-layout">
+        <div class="release-column">
+          <div class="release-head">
+            <div>
+              <h2 id="download-title">下載桌面版</h2>
+              <p class="section-lead">
+                不需要安裝 Node.js。下載對應系統的封裝檔即可在本機視窗中操作。
+              </p>
+            </div>
+            <button id="check-release-btn" class="sim-tool-btn" type="button">
+              檢查 GitHub 最新版
+            </button>
+          </div>
+
+          <div id="release-status" class="release-status" role="status" aria-live="polite">
+            已驗證版本：v0.2.1（發布於 2026-12-16）。所有連結皆直接指向 GitHub Releases。
+          </div>
+
+          <div class="asset-table-wrap">
+            <table class="asset-table">
+              <caption class="sr-only">v0.2.1 桌面版下載檔案清單</caption>
+              <thead>
+                <tr>
+                  <th scope="col">平台與格式</th>
+                  <th scope="col">檔案名稱</th>
+                  <th scope="col">大小</th>
+                  <th scope="col">下載</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>macOS (Apple Silicon)</strong>
+                    <span class="cell-note">原生 WKWebView 視窗，拖進應用程式資料夾即可</span>
+                  </td>
+                  <td><code>LINE-RichMenu-GUI-mac-arm64.dmg</code></td>
+                  <td class="num-cell">26.5 MB</td>
+                  <td>
+                    <a class="table-dl-btn" href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases/download/v0.2.1/LINE-RichMenu-GUI-mac-arm64.dmg">
+                      下載 .dmg
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>macOS (免掛載壓縮檔)</strong>
+                    <span class="cell-note">解壓即得 LINE-RichMenu-GUI.app</span>
+                  </td>
+                  <td><code>LINE-RichMenu-GUI-mac-arm64-app.zip</code></td>
+                  <td class="num-cell">22.9 MB</td>
+                  <td>
+                    <a class="table-dl-btn" href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases/download/v0.2.1/LINE-RichMenu-GUI-mac-arm64-app.zip">
+                      下載 .zip
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Windows 64-bit（含範本）</strong>
+                    <span class="cell-note">解壓縮後內含預設設定、三張範本圖與說明檔</span>
+                  </td>
+                  <td><code>LINE-RichMenu-GUI-win-x64.zip</code></td>
+                  <td class="num-cell">22.7 MB</td>
+                  <td>
+                    <a class="table-dl-btn" href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases/download/v0.2.1/LINE-RichMenu-GUI-win-x64.zip">
+                      下載 .zip
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Windows 64-bit（單一執行檔）</strong>
+                    <span class="cell-note">直接執行並自動開啟本機瀏覽器畫面</span>
+                  </td>
+                  <td><code>LINE-RichMenu-GUI-win-x64.exe</code></td>
+                  <td class="num-cell">64.6 MB</td>
+                  <td>
+                    <a class="table-dl-btn" href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases/download/v0.2.1/LINE-RichMenu-GUI-win-x64.exe">
+                      下載 .exe
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="os-notes">
+            <details class="os-disclosure">
+              <summary>macOS 首次開啟出現「無法驗證開發者」怎麼處理？</summary>
+              <div class="disclosure-body">
+                <p>
+                  本工具採用 ad-hoc 簽章，尚未向 Apple 付費公證。第一次開啟請對 <code>LINE-RichMenu-GUI.app</code> 按右鍵（或按住 Control 點擊）選「打開」，再點「打開」；若按鈕沒出現，打開「系統設定 → 隱私權與安全性」拉到最底點「仍要打開」。之後就能直接雙擊啟動。
+                </p>
+              </div>
+            </details>
+
+            <details class="os-disclosure">
+              <summary>Windows 首次執行出現 SmartScreen 藍畫面怎麼處理？</summary>
+              <div class="disclosure-body">
+                <p>
+                  點畫面上的「其他資訊」，再點「仍要執行」。執行時請保持黑底命令提示字元視窗開啟，瀏覽器會自動帶到編輯畫面；編輯完成後直接關掉該視窗即可結束本機伺服器。
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <aside class="source-column" aria-labelledby="source-title">
+          <h3 id="source-title">從原始碼啟動</h3>
+          <p>
+            電腦已裝有 Node.js（支援 macOS、Windows 與 Linux）時，可以直接從 GitHub 拉下來跑本機 GUI 或命令列部署：
+          </p>
+
+          <div class="cmd-box">
+            <div class="cmd-head">
+              <span>專案指令</span>
+              <button id="copy-cmd-btn" class="copy-btn" type="button">複製指令</button>
+            </div>
+            <pre><code id="cli-snippet">git clone https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor.git
+cd Line-Interactive-RichMenu-Editor
+npm install
+npm run gui</code></pre>
+            <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <dl class="script-list">
+            <div>
+              <dt><code>npm run gui</code></dt>
+              <dd>啟動本機編輯介面於 <code>http://localhost:3100</code>（可用 <code>GUI_PORT</code> 改埠號）。</dd>
+            </div>
+            <div>
+              <dt><code>npm run richmenu</code></dt>
+              <dd>直接依 <code>richmenu.config.json</code> 與圖片從命令列執行部署。</dd>
+            </div>
+            <div>
+              <dt><code>npm start</code></dt>
+              <dd>啟動範例 Webhook 伺服器（port 3000，收到文字訊息時原樣回覆以利測試按鈕）。</dd>
+            </div>
+            <div>
+              <dt><code>npm test</code></dt>
+              <dd>執行內建 Node test 測試套件（驗證規則、圖片檔頭解析與設定讀寫）。</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section id="specs" class="band band-specs" aria-labelledby="specs-title">
+      <h2 id="specs-title">規格限制與常見狀況</h2>
+      <div class="specs-ledger">
+        <div class="ledger-col">
+          <h3>驗證器硬性規格（src/validate.js）</h3>
+          <dl class="spec-dl">
+            <div>
+              <dt>畫布像素範圍</dt>
+              <dd>寬度 800 至 2500 px，高度 250 至 1686 px；常用預設為 1200×810、1200×405、2500×1686。</dd>
+            </div>
+            <div>
+              <dt>圖片格式與上限</dt>
+              <dd>僅接受 PNG 或 JPEG，單檔不可超過 1 MB，且圖片實際像素必須與畫布設定完全相同。</dd>
+            </div>
+            <div>
+              <dt>分頁與按鈕數量</dt>
+              <dd>1 至 6 個分頁（alias 僅限小寫英文、數字與連字號且不可重複），1 至 20 顆按鈕，每則按鈕訊息最多 300 字。</dd>
+            </div>
+            <div>
+              <dt>按鈕座標邊界</dt>
+              <dd>每塊 <code>tabLayout</code> 與 <code>buttonLayout</code> 的 X、Y、寬、高皆需為整數且完全落在畫布範圍內。</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="ledger-col">
+          <h3>部署前實務提醒（docs/user-guide.md）</h3>
+          <dl class="spec-dl">
+            <div>
+              <dt>2024 年 9 月後的密鑰取得路徑</dt>
+              <dd>LINE 已停用直接在 Developers Console 建立 Messaging API Channel。請先在 LINE Official Account Manager 建立官方帳號，到「設定 → Messaging API」啟用後，再回到 Developers Console 發行長期有效的 Channel access token。</dd>
+            </div>
+            <div>
+              <dt>官方後台選單與 API 選單的優先順序</dt>
+              <dd>部署只會替換 API 建立的選單，不會刪除後台手動設的圖文選單。LINE 會優先顯示 API 選單；若之後刪掉 API 選單，後台原本那一份就會再浮出來。</dd>
+            </div>
+            <div>
+              <dt>部署成功但手機還沒看到新版</dt>
+              <dd>退出該官方帳號聊天室再重新進入，或完全重開 LINE App 重新抓取預設 Rich Menu。若仍看到舊圖，確認手機加的是同一個官方帳號。</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-id">
+        <img src="assets/icon.svg" alt="" width="22" height="22">
+        <span>Line-Interactive-RichMenu-Editor</span>
+      </div>
+      <nav class="footer-links" aria-label="專案外部連結">
+        <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor" target="_blank" rel="noopener noreferrer">GitHub 儲存庫</a>
+        <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/releases" target="_blank" rel="noopener noreferrer">Releases (v0.2.1)</a>
+        <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">使用教學</a>
+        <a href="https://github.com/mitsa-ng/Line-Interactive-RichMenu-Editor/issues" target="_blank" rel="noopener noreferrer">問題回報</a>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog id="shot-dialog" class="shot-dialog" aria-labelledby="shot-dialog-title">
+    <div class="dialog-bar">
+      <span id="shot-dialog-title">截圖放大預覽</span>
+      <button id="shot-dialog-close" class="sim-tool-btn" type="button">關閉預覽</button>
+    </div>
+    <div class="dialog-body">
+      <img id="shot-dialog-img" src="" alt="">
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

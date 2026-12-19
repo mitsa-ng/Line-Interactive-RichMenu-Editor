@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2BDB76"/>
+      <stop offset="1" stop-color="#04A445"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#00381A" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)" filter="url(#sh)"/>
+  <!-- chat bubble holding a rich menu: tab bar + 3x2 buttons -->
+  <path d="M292 250h440a70 70 0 0 1 70 70v330a70 70 0 0 1-70 70H420l-96 78a12 12 0 0 1-19-10v-68h-13a70 70 0 0 1-70-70V320a70 70 0 0 1 70-70z" fill="#fff"/>
+  <path d="M292 290h140v86H262v-56a30 30 0 0 1 30-30z" fill="#06C755"/>
+  <rect x="442" y="290" width="140" height="86" fill="#D5F5E1"/>
+  <path d="M592 290h140a30 30 0 0 1 30 30v56H592z" fill="#D5F5E1"/>
+  <g fill="#E9FAF0">
+    <rect x="262" y="400" width="152" height="112" rx="22" fill="#06C755" fill-opacity=".9"/>
+    <rect x="436" y="400" width="152" height="112" rx="22"/>
+    <rect x="610" y="400" width="152" height="112" rx="22"/>
+    <rect x="262" y="530" width="152" height="112" rx="22"/>
+    <rect x="436" y="530" width="152" height="112" rx="22"/>
+    <rect x="610" y="530" width="152" height="112" rx="22"/>
+  </g>
+</svg>
